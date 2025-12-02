@@ -1,0 +1,57 @@
+{
+  "id": "64f3d5e0a6754f9eb9e03c05a43a5e2b",
+  "title": "Your Oakland Cheat Code: Live Beautifully, Earn Effortlessly!",
+  "initial_price": {
+    "value": 1,
+    "currency": "usd"
+  },
+  "bid_increment": 10000,
+  "bids": [
+    {
+      "id": "c5c6a95c19734ad6bda0b9d529f1b1f9",
+      "created_at": "2025-11-11T22:17:42.631Z",
+      "timestamp": 1762899462.63186,
+      "price": {
+        "value": 850001,
+        "currency": "usd"
+      },
+      "buyer": {
+        "id": "13056858-c167-4bb9-b49c-8f0e5919d5d7",
+        "first_name": "Lucia",
+        "last_name": "Blanco",
+        "nickname": "Sanderson"
+      },
+      "is_next_void": true,
+      "is_voided": false
+    }
+  ],
+  "ends_at": "2025-11-11T22:30:00.000Z",
+  "status": "Ended",
+  "views": 3008,
+  "bedrooms": 7,
+  "bathrooms": 3,
+  "car_spaces": 0,
+  "house_area": 2677,
+  "address": {
+    "address": "243 Oakland Ave",
+    "country": null,
+    "state": null,
+    "state_abbreviation": "CA",
+    "city": "Oakland",
+    "street_name": null,
+    "house_number": null,
+    "postcode": "94611"
+  },
+  "property_pictures": [
+    {
+      "url": "https://cdn.bidthisproperty.com/L64f3d5e0a6754f9eb9e03c05a43a5e2b/17618522040553012_13.jpg",
+      "key": "L64f3d5e0a6754f9eb9e03c05a43a5e2b/17618522040553012_13.jpg",
+      "filename": "13.jpg"
+    }
+  ],
+  "videos": ["https://my.matterport.com/show/?m=m6zLaGJUBs9&mls=1"],
+  "location": null,
+  "pending_price": null,
+  "sold_price": null,
+  "units": "sqft"
+}
