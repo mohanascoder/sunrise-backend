@@ -1,150 +1,143 @@
 import Property from "../models/Property.js";
 
-// ---------------------------------
-// CREATE PROPERTY
-// ---------------------------------
+/**
+ * Create Property
+ */
 export const createProperty = async (req, res) => {
   try {
-    const property = await Property.create({
-      ...req.body,
-      bids: [], // ensure bids array exists
-    });
-
-    res.status(201).json({ success: true, property });
+    const property = await Property.create(req.body);
+    res.status(201).json(property);
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    console.error(err);
+    res.status(500).json({ error: err.message });
   }
 };
 
-// ---------------------------------
-// GET ALL PROPERTIES
-// ---------------------------------
-export const getProperties = async (req, res) => {
+/**
+ * Get All Properties
+ */
+export const getAllProperties = async (req, res) => {
   try {
     const properties = await Property.findAll({
       order: [["createdAt", "DESC"]],
     });
-
-    res.json({ success: true, properties });
+    res.json(properties);
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ error: err.message });
   }
 };
 
-// ---------------------------------
-// GET A SINGLE PROPERTY
-// ---------------------------------
-export const getProperty = async (req, res) => {
+/**
+ * Get Single Property
+ */
+export const getPropertyById = async (req, res) => {
   try {
     const property = await Property.findByPk(req.params.id);
 
-    if (!property)
-      return res
-        .status(404)
-        .json({ success: false, error: "Property not found" });
+    if (!property) return res.status(404).json({ error: "Property not found" });
 
-    res.json({ success: true, property });
+    res.json(property);
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ error: err.message });
   }
 };
 
-// ---------------------------------
-// UPDATE PROPERTY
-// ---------------------------------
+/**
+ * Update Property
+ */
 export const updateProperty = async (req, res) => {
   try {
     const property = await Property.findByPk(req.params.id);
 
-    if (!property)
-      return res
-        .status(404)
-        .json({ success: false, error: "Property not found" });
+    if (!property) return res.status(404).json({ error: "Property not found" });
 
     await property.update(req.body);
 
-    res.json({ success: true, property });
+    res.json(property);
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ error: err.message });
   }
 };
 
-// ---------------------------------
-// DELETE PROPERTY
-// ---------------------------------
+/**
+ * Delete Property
+ */
 export const deleteProperty = async (req, res) => {
   try {
     const property = await Property.findByPk(req.params.id);
 
-    if (!property)
-      return res
-        .status(404)
-        .json({ success: false, error: "Property not found" });
+    if (!property) return res.status(404).json({ error: "Property not found" });
 
     await property.destroy();
 
-    res.json({ success: true, message: "Property deleted" });
+    res.json({ message: "Property deleted" });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ error: err.message });
   }
 };
 
-// ---------------------------------
-// PLACE BID — JSON BIDS ARRAY
-// ---------------------------------
+/**
+ * ⭐ MVP Place Bid Logic (single model)
+ */
 export const placeBid = async (req, res) => {
-  try {
-    const { amount, user_id } = req.body;
-    const { id } = req.params;
+  const { id } = req.params;
+  const { user_id, name, amount } = req.body;
 
+  try {
     const property = await Property.findByPk(id);
 
-    if (!property)
-      return res
-        .status(404)
-        .json({ success: false, error: "Property not found" });
-
-    // Auction ended?
-    if (new Date(property.ends_at) < new Date()) {
-      return res
-        .status(400)
-        .json({ success: false, error: "Auction has ended" });
+    if (!property) {
+      return res.status(404).json({ error: "Property not found" });
     }
 
-    // Determine minimum required bid
-    const currentPrice = property.pending_price || property.initial_price;
-    const minRequired = currentPrice + property.bid_increment;
+    if (property.status !== "Active") {
+      return res.status(400).json({ error: "Auction is not active" });
+    }
 
-    if (amount < minRequired) {
+    if (new Date() > new Date(property.ends_at)) {
+      return res.status(400).json({ error: "Auction has ended" });
+    }
+
+    // Minimum bid logic
+    const minRequired = property.current_price
+      ? property.current_price + property.bid_increment
+      : property.starting_price;
+
+    if (amount < minRequired && property.current_price) {
       return res.status(400).json({
-        success: false,
-        error: `Minimum bid required is ${minRequired}`,
+        error: `Bid too low. Minimum required: ${minRequired}`,
       });
     }
 
-    // Add bid to JSON array
-    const bids = property.bids || [];
-    const newBid = {
-      user_id,
-      amount,
-      timestamp: new Date().toISOString(),
-    };
+    // NEVER mutate SQLite JSON directly!
+    const newBids = [
+      ...(property.bids || []), // old bids
+      {
+        user_id,
+        username: name,
+        amount,
+        time: new Date(),
+      },
+    ];
 
-    bids.push(newBid);
+    // FORCE SQLite to update JSON
+    property.set("bids", newBids);
+    property.set("current_price", amount);
+    property.set("highest_bidder_id", user_id);
 
-    // Update property price + bids
-    property.pending_price = amount;
-    property.bids = bids;
+    // IMPORTANT for SQLite JSON save
+    await property.save({
+      fields: ["bids", "current_price", "highest_bidder_id"],
+    });
 
-    await property.save();
+    // Reload fresh DB state
+    await property.reload();
 
     return res.json({
-      success: true,
       message: "Bid placed successfully",
-      new_price: amount,
-      bids,
+      property,
     });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    return res.status(500).json({ error: err.message });
   }
 };

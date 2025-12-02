@@ -1,8 +1,8 @@
 import express from "express";
 import {
   createProperty,
-  getProperties,
-  getProperty,
+  getAllProperties,
+  getPropertyById,
   updateProperty,
   deleteProperty,
   placeBid,
@@ -10,14 +10,13 @@ import {
 
 const router = express.Router();
 
-// Property CRUD
 router.post("/", createProperty);
-router.get("/", getProperties);
-router.get("/:id", getProperty);
+router.get("/", getAllProperties);
+router.get("/:id", getPropertyById);
 router.put("/:id", updateProperty);
 router.delete("/:id", deleteProperty);
 
-// Bidding
+// ⭐ Bid route
 router.post("/:id/bid", placeBid);
 
 export default router;

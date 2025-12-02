@@ -11,95 +11,53 @@ const Property = sequelize.define(
     },
 
     // Basic info
-    title: DataTypes.STRING,
-    subtitle: DataTypes.TEXT,
-    description: DataTypes.TEXT("long"),
-    property_type: DataTypes.STRING,
-    building_year: DataTypes.INTEGER,
-    units: {
+    title: {
       type: DataTypes.STRING,
-      defaultValue: "sqft",
+      allowNull: false,
     },
 
-    // House details
-    bedrooms: DataTypes.INTEGER,
-    bathrooms: DataTypes.INTEGER,
-    car_spaces: DataTypes.INTEGER,
-    house_area: DataTypes.FLOAT,
-    lot_area: DataTypes.FLOAT,
-
-    // Address (flattened)
+    description: DataTypes.TEXT,
     address: DataTypes.STRING,
-    country: DataTypes.STRING,
-    state: DataTypes.STRING,
-    state_abbreviation: DataTypes.STRING,
-    city: DataTypes.STRING,
-    street_name: DataTypes.STRING,
-    house_number: DataTypes.STRING,
-    postcode: DataTypes.STRING,
+    image_url: DataTypes.STRING,
 
-    // Auction info
-    initial_price: DataTypes.FLOAT,
-    currency: {
-      type: DataTypes.STRING,
-      defaultValue: "usd",
+    // Auction details
+    starting_price: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
     },
+
+    current_price: {
+      type: DataTypes.FLOAT,
+      allowNull: true,
+    },
+
     bid_increment: {
       type: DataTypes.FLOAT,
       defaultValue: 1000,
     },
-    ends_at: DataTypes.DATE,
-    status: {
-      type: DataTypes.ENUM("Upcoming", "Active", "Ended", "Sold"),
-      defaultValue: "Upcoming",
+
+    ends_at: {
+      type: DataTypes.DATE,
+      allowNull: false,
     },
-    pending_price: DataTypes.FLOAT,
-    bids: {
-      type: DataTypes.JSON,
+
+    status: {
+      type: DataTypes.ENUM("Active", "Ended"),
+      defaultValue: "Active",
+    },
+
+    highest_bidder_id: {
+      type: DataTypes.UUID,
       allowNull: true,
+    },
+
+    // ⭐ All bids saved here — MVP friendly
+    bids: {
+      type: DataTypes.JSON, // array of { user_id, amount, time }
       defaultValue: [],
     },
 
-    sold_price: DataTypes.FLOAT,
-
-    buyers_premium: {
-      type: DataTypes.FLOAT,
-      defaultValue: 3,
-    },
-
-    // Media
-    property_pictures: {
-      type: DataTypes.JSON, // array of { url, key, filename }
-      allowNull: true,
-    },
-
-    videos: {
-      type: DataTypes.JSON, // array of URLs
-      allowNull: true,
-    },
-
-    // Extra fields
-    location: {
-      type: DataTypes.JSON, // lat/lng or NULL
-      allowNull: true,
-    },
-
-    views: {
-      type: DataTypes.INTEGER,
-      defaultValue: 0,
-    },
-
-    is_visible: {
-      type: DataTypes.BOOLEAN,
-      defaultValue: true,
-    },
-
-    auto_bid: {
-      type: DataTypes.JSON,
-      allowNull: true,
-    },
-
-    // belongs to listing agent (user)
+    // Owner
     user_id: {
       type: DataTypes.UUID,
       allowNull: false,

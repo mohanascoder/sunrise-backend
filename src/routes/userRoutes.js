@@ -9,6 +9,17 @@ router.get("/profile", protect, async (req, res) => {
   return res.json({ user: req.user });
 });
 
+// Get name
+router.get("/name/:id", async (req, res) => {
+  const user = await User.findByPk(req.params.id, {
+    attributes: ["name"],
+  });
+
+  return res.json({
+    name: user ? user.name : "Unknown User",
+  });
+});
+
 // Admin: list users
 router.get("/list", protect, requireRole("admin"), async (req, res) => {
   const users = await User.find().select("-password -otp -resetToken");
